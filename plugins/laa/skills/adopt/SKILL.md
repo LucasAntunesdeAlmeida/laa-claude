@@ -28,6 +28,10 @@ Everything this skill writes (`.claude/`, `CLAUDE.md`, generated assets) goes on
 
 Commit on that branch. Don't merge, push, or open a PR unless the user asks.
 
+Before the first commit of `.claude/` or `CLAUDE.md`, ask once whether these files are shared or stay on this machine. Skip the question when the repo already answers it: they are tracked, or `.gitignore` covers them.
+- **Commit them (Recommended for a team)**: everyone gets the project map and the generated assets.
+- **Keep them local**: add `.claude/` and `CLAUDE.md` to `.gitignore`, commit only that change, and write `Toolkit files: local only` at the top of the project map. A git worktree then has no project map and no `CLAUDE.md`, so a brief for an agent that works in one carries the conventions it needs.
+
 ## 0. Code intelligence
 A code graph makes every explorer, investigator, and reviewer faster and more precise, so settle this before mapping. Detect what's already there:
 - a `## Code intelligence` section in an existing project map;

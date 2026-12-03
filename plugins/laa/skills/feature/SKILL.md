@@ -43,6 +43,8 @@ Launch 2–3 `laa:explorer` agents **in parallel** (one message, several Agent c
 
 When the feature encodes an external tool's, library's, or service's behavior (CLI flags, config keys, defaults, file formats, current versions), launch a `general-purpose` research agent in the same message. It checks the official docs, the changelog, or the published package, and returns the facts the feature depends on, each with its source. Facts from memory go stale, so build and review against this list.
 
+When the feature exists for a privacy or security reason (what is kept, who can read it, what leaves the machine, who may act), launch a `laa:security-reviewer` agent in the same message, on the request and on every decision you would otherwise settle yourself. A decision made before this pass is the one it overturns later, after the design was built on it. Use its findings to write the step 3 questions, and pass them to the design panel as context.
+
 ## 3. Clarify
 Using **AskUserQuestion**, ask only what the code and request can't answer: behavior at edge cases, scope boundaries, backward compatibility, and permissions/tenancy. Offer concrete options with a recommendation. Wait for answers.
 
@@ -56,13 +58,14 @@ Present the blueprint, the ranking, and the deep-dives (data model, API, threat 
 Turn the blueprint's build sequence into work items: `{ id, title, spec, files, acceptance }`.
 - Items that run in parallel **must not touch the same files or change a shared contract**. Put shared foundations (schema migration, shared types, contracts) in a first sequential slice.
 - For every stubbed or shared contract, the spec states its semantics: what it returns once real, and when a counter, event, or flag changes. Parallel items code and test against that, not against the stub.
+- When a spec comes from a design section that lists values (states, error codes, contexts, routes), copy each listed value into that item's `acceptance`, so a missing one fails a test or the slice review.
 - Show the plan (a numbered list, marking which run in parallel). ★ **Gate: user approves the plan**, as a gate card, before any code is written.
 
 ## 6. Implement
 1. On the feature branch, implement the foundation slice first (in this session or as a single implementer), then commit.
 2. Call the **Workflow** tool with `name: "laa:implement-slices"` and `args: { base: <feature branch>, slices: [...], conventions: <project-map conventions section> }`.
 3. Merge the resulting `laa/<id>` branches into the feature branch one at a time. Resolve conflicts, then run the **full** build and test suite after all merges.
-4. Remove the worktrees and branches once merged (`git worktree remove`, `git branch -d`).
+4. Remove the worktrees and branches once merged (`git worktree remove`, `git branch -d`). If a slice ran containers under its own Compose project, run `docker compose down` (never `-v`) in that worktree first: `run --rm` leaves the project's networks behind, and each one keeps an address range.
 
 ## 7. Review
 Call the **Workflow** tool with `name: "laa:review-panel"` and `args: { base: <branch point>, requirements: <acceptance criteria, plus the focus below>, extraReviewers: <installed stack and practice reviewers, picked as in /laa:review step 2, e.g. ["laa-go:go-reviewer", "laa-git:git-reviewer"]> }`.
