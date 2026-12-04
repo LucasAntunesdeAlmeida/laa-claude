@@ -65,13 +65,13 @@ Write `docs/plan.md` with milestones. Each milestone is deployable and demoable.
 1. `git init` if needed. Implement the app skeleton of M0 **in this session**, following the stack pack's conventions skill. It defines the conventions everything else copies.
 2. Delegate the Dockerfile, CI pipeline, and observability wiring to the `laa:platform-engineer` agent in **implement** mode, following the infra deep-dive.
 3. Get build, lint, and tests green and commit.
-4. Run the `laa:adopt` skill on the new repo. This produces `.claude/laa/project-map.md`, repo-specific agents and skills (for example a domain-expert agent for the core bounded context), and the `.claude/settings.json` plugin wiring. It commits on its own branch. With the user's OK, merge that branch into the default branch before Milestone 1, so every worktree gets the project map.
+4. Run the `laa:adopt` skill on the new repo. This produces `.claude/laa/project-map.md`, repo-specific agents and skills (for example a domain-expert agent for the core bounded context), and the `.claude/settings.json` plugin wiring. It commits on its own branch. With the user's OK, merge that branch into the default branch before Milestone 1, so every worktree gets the project map. When the user keeps the toolkit files out of git (adopt asks), nothing is merged: worktrees then have no project map, so pass each slice the conventions it needs in `conventions`.
 
 ## Phase 5: Milestones 1..N
 For each milestone:
 1. Create the milestone branch `feat/m<N>-<slug>` from the default branch.
 2. Call the **Workflow** tool with `name: "laa:implement-slices"` and `args: { base: <milestone branch>, slices, conventions }`.
-3. Merge the slice branches into the milestone branch, run the full test suite, and clean up the worktrees.
+3. Merge the slice branches into the milestone branch, run the full test suite, and clean up the worktrees. If a slice ran containers under its own Compose project, run `docker compose down` (never `-v`) in that worktree before removing it: `run --rm` leaves the project's networks behind.
 4. Call the **Workflow** tool with `name: "laa:review-panel"` and `args: { base: <milestone start>, requirements: <milestone acceptance criteria>, extraReviewers: <installed stack and practice reviewers, picked as in /laa:review step 2> }`, then fix confirmed findings.
 5. Tick the milestone off in `docs/plan.md` and commit. Give a short status update. ★ **Gate: user approves merging the milestone into the default branch and continuing to the next one.**
 
